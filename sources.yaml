@@ -1,0 +1,99 @@
+# 南京活动获取项目 · 来源总配置
+# 参照已部署的 13 个 GitHub 项目 + 江苏公共文化云，筛选对南京有效的来源
+# 运行: python3 main.py [--push] [--html]
+
+city: 南京
+origin_station: 学则路站（南京地铁2号线）
+timezone: Asia/Shanghai
+
+sources:
+  - key: huodongxing
+    name: 活动行
+    projects: [MarkShawn2020/hdx-research, vecyang1/huodongxing-cli, wuzhaohua/huodongxing-cli]
+    url: https://www.huodongxing.com/events?city=%E5%8D%97%E4%BA%AC
+    detail_url: https://www.huodongxing.com/event/<id>
+    mode: direct_with_seed_fallback
+    note: 直连常触发 rush-403 / WAF；被拦截时自动读取 data/verified_seed.json 中已逐条核验的活动行快照
+    enabled: true
+
+  - key: jsggwhy
+    name: 江苏公共文化云-活动预约
+    projects: []
+    url: https://hd.jsggwhy.cn/index.php?s=/Home/Activity/index.html
+    api: https://hd.jsggwhy.cn/index.php?s=/home/activity/get_more_activity.html
+    city_code: "320100"
+    mode: live_post
+    note: 南京市文化站点，POST 接口直连可用，当前仅 1 场报名中
+    enabled: true
+
+  - key: bilibili
+    name: Bilibili 会员购
+    projects: [dreamnight16/anime-con-radar]
+    url: https://show.bilibili.com/platform/detail.html?id=<id>
+    api: https://show.bilibili.com/api/ticket/project/listV2
+    mode: live_api
+    note: 复用 anime-con-radar 的 listV2 参数（project_type 1-4），按城市/标题筛南京
+    enabled: true
+
+  - key: aieventnow
+    name: AIEventNow 南京页
+    projects: [fuxiuht/AI-Event-Radar]
+    url: https://aieventnow.com/city/nanjing
+    mode: live_html
+    note: 把 AI-Event-Radar Skill 的 aieventnow 渠道从 shanghai/hangzhou 扩展到 nanjing
+    enabled: true
+
+  - key: official
+    name: 南京官方/协会活动入口
+    projects: [072529-aaa/activity-radar-web]
+    urls:
+      - https://www.ccf.org.cn/YOCSEF/Upcoming_Events/
+      - http://www.njqast.org.cn/
+      - https://www.jsnje.cn/
+      - https://www.nj-marathon.cn/
+    mode: seed
+    note: activity-radar-web 的 13 个官方源中仅南京马拉松直接覆盖南京；其余以已核验种子快照保存
+    enabled: true
+
+  - key: weibo
+    name: 微博（漫展线索）
+    projects: [dreamnight16/anime-con-radar]
+    mode: disabled
+    note: 需 Playwright 移动搜索，此环境未启用
+    enabled: false
+
+  - key: luma
+    name: Luma / WayToAGI / 点点 / 元宝 / 联谱
+    projects: [fuxiuht/AI-Event-Radar, RongleCat/awesome-grok-bot]
+    mode: disabled
+    note: 默认覆盖沪杭、旧金山或海外，南京场次少；需要时可扩展 --sources aieventnow
+    enabled: false
+
+  - key: malaysia_scrapers
+    name: Eventbrite / Meetup / Eventsize / Peatix / IG / FB / 政府机构
+    projects: [aiecosystemengineer/ai-eventscraper]
+    mode: disabled
+    note: 配置锁定吉隆坡（3.1390, 101.6869），不覆盖南京；改 config/sources.yaml 坐标后可用于南京
+    enabled: false
+
+  - key: static_lists
+    name: 人工清单仓库
+    projects:
+      - hades217/awesome-ai-communities
+      - gelinruozhi/jinan-ai-events
+      - AI-Maker-Space/Awesome-AIM-Index
+      - awala/Awesome-Polish-AI
+      - kaarelkaarelson/awesome-sf-events
+    mode: disabled
+    note: 静态目录（成都/济南/波兰/旧金山/美国），无南京自动数据源
+    enabled: false
+
+holidays:
+  # 国务院办公厅公布的法定节假日（可按需补充）
+  - { start: "2027-01-01", end: "2027-01-03", name: "元旦" }
+
+wecom:
+  webhook: ${WECOM_WEBHOOK}  # 从环境变量读取，避免公开仓库泄露 key
+  max_bytes: 4096
+  max_retries: 2
+  state_file: data/pushed.json
